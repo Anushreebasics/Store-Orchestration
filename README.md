@@ -294,7 +294,6 @@ curl -X DELETE http://api.127.0.0.1.nip.io/api/stores/{store-id} \
 ```
 urumi/
 ├── README.md
-├── ARCHITECTURE.md              # Detailed system design
 ├── helm/
 │   ├── store-platform/          # Main platform chart
 │   │   ├── Chart.yaml
@@ -351,9 +350,6 @@ urumi/
 └── docs/
     ├── ARCHITECTURE.md              # System design & trade-offs
     ├── IMPLEMENTATION_DETAILS.md    # Comprehensive implementation guide
-    └── UPGRADE_ROLLBACK_GUIDE.md    # Upgrade & rollback procedures
-    ├── SCALING.md
-    └── PRODUCTION.md
 ```
 
 ## Development Workflow
@@ -563,8 +559,6 @@ helm upgrade store-platform ./helm/store-platform \
 # Upgrade store instances
 ./scripts/upgrade-store-image.sh <store-namespace> <deployment> <new-image>
 ```
-
-**See detailed guide:** [UPGRADE_ROLLBACK_GUIDE.md](docs/UPGRADE_ROLLBACK_GUIDE.md)
 
 ### Zero-Downtime Strategy
 - ✅ Implemented: `RollingUpdate` deployment strategy
