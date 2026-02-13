@@ -609,9 +609,9 @@ kubectl get pods -n store-{id}
 - [x] Security contexts (non-root, read-only filesystem, dropped capabilities)
 - [x] Concurrency controls (max 3 concurrent provisions)
 - [x] Automated product initialization for WooCommerce stores
-- [x] **Upgrade & Rollback scripts** with automated validation
-- [x] **Zero-downtime deployments** (RollingUpdate strategy with preStop hooks)
-- [x] **Graceful shutdown** with connection draining
+- [x] Upgrade & Rollback scripts with automated validation
+- [x] Zero-downtime deployments (RollingUpdate strategy with preStop hooks)
+- [x] Graceful shutdown with connection draining
 
 ## Next Steps / Roadmap
 
