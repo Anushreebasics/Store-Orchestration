@@ -1,0 +1,7 @@
+import { NextFunction, Request, Response } from "express";
+import { logger } from "../utils/logger";
+export function errorHandler(err, _req, res, _next) {
+    logger.error("Unhandled error", { message: err.message, stack: err.stack });
+    res.status(500).json({ error: "Internal server error" });
+}
+//# sourceMappingURL=errorHandler.js.map

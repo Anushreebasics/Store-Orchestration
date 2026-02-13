@@ -1,0 +1,34 @@
+domain: "127.0.0.1.nip.io"
+
+backend:
+  image:
+    pullPolicy: Never
+  env:
+    maxStoresPerUser: "3"
+    provisionTimeoutMs: "1800000"
+
+orchestrator:
+  image:
+    pullPolicy: Never
+  env:
+    storeDomain: "127.0.0.1.nip.io"
+    backendApiUrl: "http://store-platform-backend:8080"
+    redisHost: "store-platform-redis"
+    redisPort: 6379
+
+dashboard:
+  image:
+    pullPolicy: Never
+  env:
+    apiUrl: ""
+
+ingress:
+  tls:
+    enabled: false
+
+postgresql:
+  persistence:
+    storageClass: standard
+# Local development: use standard tier for reasonable resource limits
+storeDefaults:
+  tier: "standard"

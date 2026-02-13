@@ -1,0 +1,78 @@
+# NetworkPolicy template for store namespaces
+# This is applied by the orchestrator to each new store namespace
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: {{ include "store-platform.fullname" . }}-network-policy-template
+  labels:
+    app: orchestrator
+data:
+  network-policy.yaml: |
+    apiVersion: networking.k8s.io/v1
+    kind: NetworkPolicy
+    metadata:
+      name: store-default-deny
+    spec:
+      podSelector: {}
+      policyTypes:
+        - Ingress
+        - Egress
+    ---
+    apiVersion: networking.k8s.io/v1
+    kind: NetworkPolicy
+    metadata:
+      name: store-allow-ingress
+    spec:
+      podSelector:
+        matchLabels:
+          app: store-frontend
+      policyTypes:
+        - Ingress
+      ingress:
+        - from:
+            - namespaceSelector:
+                matchLabels:
+                  name: ingress-nginx
+          ports:
+            - protocol: TCP
+              port: 80
+    ---
+    apiVersion: networking.k8s.io/v1
+    kind: NetworkPolicy
+    metadata:
+      name: store-allow-egress-dns
+    spec:
+      podSelector: {}
+      policyTypes:
+        - Egress
+      egress:
+        # Allow DNS
+        - to:
+            - namespaceSelector:
+                matchLabels:
+                  name: kube-system
+          ports:
+            - protocol: UDP
+              port: 53
+    ---
+    apiVersion: networking.k8s.io/v1
+    kind: NetworkPolicy
+    metadata:
+      name: store-allow-internal
+    spec:
+      podSelector: {}
+      policyTypes:
+        - Ingress
+        - Egress
+      ingress:
+        - from:
+            - podSelector: {}
+      egress:
+        - to:
+            - podSelector: {}
+        # Allow external HTTPS for package downloads
+        - to:
+            - namespaceSelector: {}
+          ports:
+            - protocol: TCP
+              port: 443

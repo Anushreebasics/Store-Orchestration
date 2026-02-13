@@ -1,0 +1,43 @@
+replicaCount: 2
+
+domain: "yourdomain.com"
+
+backend:
+  resources:
+    limits:
+      cpu: 1000m
+      memory: 1Gi
+    requests:
+      cpu: 500m
+      memory: 512Mi
+  env:
+    maxStoresPerUser: "10"
+    provisionTimeoutMs: "1800000"
+
+orchestrator:
+  resources:
+    limits:
+      cpu: 1000m
+      memory: 1Gi
+    requests:
+      cpu: 500m
+      memory: 512Mi
+  env:
+    storeDomain: "yourdomain.com"
+    backendApiUrl: "http://store-platform-backend:8080"
+    redisHost: "store-platform-redis"
+    redisPort: 6379
+
+ingress:
+  tls:
+    enabled: true
+    issuer: letsencrypt-prod
+
+postgresql:
+  persistence:
+    storageClass: longhorn
+    size: 20Gi
+# Production: start with basic tier per store for cost efficiency
+# Upgrade to standard/premium as needed: --set storeDefaults.tier=standard
+storeDefaults:
+  tier: "basic"

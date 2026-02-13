@@ -1,0 +1,71 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ include "store-platform.fullname" . }}-orchestrator
+  labels:
+    app: orchestrator
+spec:
+  replicas: {{ .Values.orchestrator.replicaCount | default 1 }}
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxUnavailable: 0
+      maxSurge: 1
+  selector:
+    matchLabels:
+      app: orchestrator
+  template:
+    metadata:
+      labels:
+        app: orchestrator
+    spec:
+      serviceAccountName: {{ include "store-platform.fullname" . }}-orchestrator
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1000
+        fsGroup: 1000
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: orchestrator
+          image: "{{ .Values.orchestrator.image.repository }}:{{ .Values.orchestrator.image.tag }}"
+          imagePullPolicy: {{ .Values.orchestrator.image.pullPolicy }}
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop:
+                - ALL
+            readOnlyRootFilesystem: false
+          ports:
+            - containerPort: 3001
+          lifecycle:
+            preStop:
+              exec:
+                command: ["/bin/sh", "-c", "sleep 15"]
+          env:
+            - name: PORT
+              value: "3001"
+            - name: STORE_DOMAIN
+              value: "{{ .Values.orchestrator.env.storeDomain }}"
+            - name: BACKEND_API_URL
+              value: "{{ .Values.orchestrator.env.backendApiUrl }}"
+            - name: REDIS_HOST
+              value: "{{ .Values.orchestrator.env.redisHost }}"
+            - name: REDIS_PORT
+              value: "{{ .Values.orchestrator.env.redisPort }}"
+            - name: MAX_CONCURRENT_PROVISIONS
+              value: "{{ .Values.orchestrator.env.maxConcurrentProvisions }}"
+          resources:
+            {{- toYaml .Values.orchestrator.resources | nindent 12 }}
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: 3001
+            initialDelaySeconds: 20
+            periodSeconds: 10
+          readinessProbe:
+            httpGet:
+              path: /ready
+              port: 3001
+            initialDelaySeconds: 5
+            periodSeconds: 5

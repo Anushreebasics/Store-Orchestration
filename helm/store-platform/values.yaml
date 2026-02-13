@@ -1,0 +1,108 @@
+replicaCount: 1
+
+backend:
+  image:
+    repository: store-platform-backend
+    tag: latest
+    pullPolicy: IfNotPresent
+  service:
+    type: ClusterIP
+    port: 8080
+  env:
+    databaseUrl: ""
+    maxStoresPerUser: "3"
+    provisionTimeoutMs: "1800000"
+  resources:
+    limits:
+      cpu: 500m
+      memory: 512Mi
+    requests:
+      cpu: 250m
+      memory: 256Mi
+  autoscaling:
+    enabled: true
+    minReplicas: 2
+    maxReplicas: 10
+    targetCPUUtilizationPercentage: 70
+    targetMemoryUtilizationPercentage: 80
+
+orchestrator:
+  image:
+    repository: store-platform-orchestrator
+    tag: latest
+    pullPolicy: IfNotPresent
+  resources:
+    limits:
+      cpu: 500m
+      memory: 512Mi
+    requests:
+      cpu: 250m
+      memory: 256Mi
+  autoscaling:
+    enabled: true
+    minReplicas: 2
+    maxReplicas: 5
+    targetCPUUtilizationPercentage: 70
+    targetMemoryUtilizationPercentage: 80
+
+  env:
+    storeDomain: "127.0.0.1.nip.io"
+    backendApiUrl: "http://store-platform-backend:8080"
+    redisHost: "store-platform-redis"
+    redisPort: 6379
+    maxConcurrentProvisions: "3"
+
+dashboard:
+  image:
+    repository: store-platform-dashboard
+    tag: latest
+    pullPolicy: Never
+  service:
+    type: ClusterIP
+    port: 80
+  env:
+    apiUrl: "http://api.127.0.0.1.nip.io"
+  resources:
+    limits:
+      cpu: 200m
+      memory: 256Mi
+    requests:
+      cpu: 100m
+      memory: 128Mi
+  autoscaling:
+    enabled: true
+    minReplicas: 2
+    maxReplicas: 5
+    targetCPUUtilizationPercentage: 70
+    targetMemoryUtilizationPercentage: 80
+
+postgresql:
+  enabled: true
+  auth:
+    username: platform
+    password: "postgres"
+    database: platform
+  persistence:
+    size: 8Gi
+    storageClass: ""
+
+redis:
+  enabled: true
+  auth:
+    enabled: false
+
+ingress:
+  enabled: true
+  className: nginx
+  annotations: {}
+  tls:
+    enabled: false
+
+domain: "127.0.0.1.nip.io"
+# Store provisioning defaults and resource quotas
+storeDefaults:
+  tier: "standard"  # basic, standard, or premium
+  # Resource quotas per store tier:
+  # basic: 500m CPU, 1Gi memory, 5Gi storage, 5 pods max, 1 PVC max
+  # standard: 2 CPU, 4Gi memory, 20Gi storage, 10 pods max, 2 PVCs max
+  # premium: 4 CPU, 8Gi memory, 100Gi storage, 20 pods max, 5 PVCs max

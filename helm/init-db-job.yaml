@@ -1,0 +1,29 @@
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: init-db-platform-user
+  namespace: platform
+spec:
+  backoffLimit: 3
+  template:
+    spec:
+      serviceAccountName: default
+      restartPolicy: Never
+      containers:
+      - name: postgres-init
+        image: bitnami/postgresql:latest
+        command:
+        - /bin/sh
+        - -c
+        - |
+          export PGPASSWORD="postgres"
+          psql -h store-platform-postgresql -U postgres -c "CREATE USER platform WITH PASSWORD 'postgres';" || true
+          psql -h store-platform-postgresql -U postgres -c "CREATE DATABASE platform OWNER platform;" || true
+          psql -h store-platform-postgresql -U postgres -c "GRANT ALL PRIVILEGES ON DATABASE platform TO platform;" || true
+          psql -h store-platform-postgresql -U postgres -d platform -c "GRANT ALL PRIVILEGES ON ALL TABLES IN SCHEMA public TO platform;" || true
+          psql -h store-platform-postgresql -U postgres -d platform -c "GRANT ALL PRIVILEGES ON ALL SEQUENCES IN SCHEMA public TO platform;" || true
+          psql -h store-platform-postgresql -U postgres -d platform -c "ALTER DEFAULT PRIVILEGES IN SCHEMA public GRANT ALL PRIVILEGES ON TABLES TO platform;" || true
+          echo "Database initialization complete"
+        env:
+        - name: PGPASSWORD
+          value: "postgres"
